@@ -318,20 +318,31 @@ footer .upd{color:var(--fg);font-weight:600}
 /* icons: sprite sheets (3 frames) for flasks and active gems */
 const SPR=new Set(['dreadmaiden','sinsrebirth','rotgut','diamond','ruby','g_divret','g_beidat','g_zealotry','g_arctic','g_tempest','g_steelskin','g_automation','g_despair','g_leap','g_clarity']);
 const EXT={god_arakaali:'webp',god_yugul:'webp'};
-/* faint background pattern of little line penguins: standing, waving, sliding, sleeping */
+/* faint background pattern of little side-view penguins: trotting, flapping, belly-sliding, napping */
 (function(){
-  const c='#9A6500';
+  const c='#9A6500', w='#FFFFFF';
+  /* one penguin facing right, drawn in a 64x70 box */
   const pen=v=>{
-    const eyes=v==='sleep'?'<path d="M23 20q2 2 4 0M33 20q2 2 4 0"/>':`<circle cx="25" cy="20" r="1.6" fill="${c}" stroke="none"/><circle cx="35" cy="20" r="1.6" fill="${c}" stroke="none"/>`;
-    const right=v==='wave'?'<path d="M47 34q9-6 8-16"/>':'<path d="M47 36q6 10 0 18"/>';
-    const extra=v==='sleep'?'<path d="M45 4h6l-6 6h6M53 0h4l-4 4h4"/>':'';
-    return `<ellipse cx="30" cy="40" rx="18" ry="22"/><ellipse cx="30" cy="44" rx="11" ry="15"/><circle cx="30" cy="20" r="13"/>${eyes}<path d="M27 25l3 3 3-3z"/><path d="M13 36q-6 10 0 18"/>${right}<path d="M22 62l-5 3h9zM38 62l5 3h-9z"/>${extra}`;
+    const up=v==='flap';
+    const feet=up?`<ellipse cx="24" cy="66" rx="6" ry="2.6" transform="rotate(-20 24 66)"/><ellipse cx="38" cy="67" rx="6" ry="2.6"/>`:`<ellipse cx="25" cy="67" rx="6" ry="2.6"/><ellipse cx="37" cy="67" rx="6" ry="2.6"/>`;
+    const body=`<circle cx="28" cy="24" r="17"/><ellipse cx="30" cy="47" rx="21" ry="20"/>`;
+    const belly=`<ellipse fill="${w}" cx="37" cy="49" rx="12" ry="15"/><ellipse fill="${w}" cx="37" cy="25" rx="9" ry="10"/>`;
+    const eye=v==='nap'?`<path d="M36.5 23.5q2.4 2.4 4.8 0" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/>`:`<circle cx="39" cy="23" r="2.7"/><circle cx="40" cy="22" r="1" fill="${w}"/>`;
+    const blush=`<ellipse cx="42" cy="29.5" rx="2.8" ry="1.5" opacity=".45"/>`;
+    const beak=`<path d="M44.5 24Q53.5 26.5 44.5 29.5Z"/>`;
+    const flip=up?`<path stroke="${w}" stroke-width="1.4" d="M20 41Q9 35 8 24Q18 27 24 38Z"/>`:`<path stroke="${w}" stroke-width="1.4" d="M18 40Q9 50 14 60Q20 53 23 42Z"/>`;
+    const zz=v==='nap'?`<path fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M46 4h6l-6 6h6M54 -2h4l-4 4h4"/>`:'';
+    return feet+body+belly+eye+blush+beak+flip+zz;
   };
-  const at=(x,y,s,r,v)=>`<g transform="translate(${x} ${y}) rotate(${r} 30 35) scale(${s})">${pen(v)}</g>`;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="280" viewBox="0 0 320 280"><g fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".08">`
-    +at(18,14,1,-6,'stand')+at(178,24,.9,8,'wave')+at(96,150,.95,-72,'stand')
-    +'<path d="M70 200h-18M74 210h-24M70 220h-16"/>'
-    +at(222,168,.9,0,'sleep')+at(262,94,.62,10,'stand')+at(16,214,.6,-10,'wave')
+  const at=(x,y,s,r,v,flipX)=>`<g transform="translate(${x} ${y}) rotate(${r} 32 35) scale(${flipX?-s:s} ${s})${flipX?' translate(-64 0)':''}">${pen(v)}</g>`;
+  const lines=(x,y)=>`<path fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" d="M${x} ${y}h-16M${x+4} ${y+9}h-22M${x} ${y+18}h-14"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="280" viewBox="0 0 320 280"><g fill="${c}" opacity=".085">`
+    +at(16,12,.95,-4,'trot')
+    +at(180,20,.85,6,'flap',true)
+    +at(104,150,.9,80,'trot')+lines(104,192)
+    +at(226,168,.85,0,'nap',true)
+    +at(268,96,.55,-6,'trot',true)
+    +at(20,214,.55,8,'flap')
     +`</g></svg>`;
   document.documentElement.style.setProperty('--pengpat',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
 })();
@@ -353,9 +364,9 @@ const $=s=>document.querySelector(s);
 
 const MECH={
 dmg:{formula:'最終 DPS ≈ 平均擊中 × 每秒施放 × 敵方修正',steps:[
-{n:'01',ic:'g_divret',t:'基礎傷害與轉換',sub:'物理 → 閃電 / 冰冷',items:['hd','gl'],title:'技能本體只是陪襯',chain:'神聖制裁 Lv21 物理 2,696–4,045\n→ 50% 轉閃電（技能）+ 10% 轉冰冷（手套）\n→ 只佔總傷害約 12%',
-desc:'神聖制裁本身是物理技能，一半轉成閃電。但在這個版本裡，技能本體的傷害只是陪襯，被敵人的抗性和物理減傷吃掉後只剩約 12%。真正的主力是下一步：用獻祭輔助和無光輪廓，把生命換成附加混沌。',
-rows:[{s:'神聖制裁 (Divine Retribution) Lv21 基礎物理',v:'2,696–4,045',ic:'g_divret'},{s:'技能本身：物理轉閃電',v:'50%',ic:'g_divret'},{s:'Morbid Grasp 烈士手套：物理轉冰冷',v:'10%',ic:'martyr'},{s:'佔總傷害',v:'約 12%',total:1}]},
+{n:'01',ic:'g_divret',t:'技能特性',sub:'540% 效用 · 格擋才能用',items:['hd','gl'],title:'倍率爆表，手感稀巴爛',chain:'傷害效用 540%：附加傷害放大 5.4 倍\n使用條件：格擋後可用一次，冷卻 4 秒\n本體物理 2,696–4,045 → 50% 轉閃電 + 10% 轉冰冷\n→ 本體只佔總傷害約 12%',
+desc:'神聖制裁有 540% 的附加傷害效用，倍率高得誇張；但它是復仇技能，必須先格擋才能用，用完還要等 4 秒冷卻，原版手感非常差。所以這套配裝的思路分成兩半：用 540% 效用去放大生命轉成的附加混沌（第 02 步），再用「不消耗冷卻」把手感救回來（第 04 步）。技能本體的物理和閃電傷害反而只是陪襯，被敵人的抗性和減傷吃掉後只剩約 12%。',
+rows:[{s:'神聖制裁 (Divine Retribution)：附加傷害效用',v:'540%',ic:'g_divret'},{s:'使用條件：格擋後可用一次，基礎冷卻',v:'4 秒',ic:'g_divret'},{s:'神聖制裁 Lv21 基礎物理',v:'2,696–4,045',ic:'g_divret'},{s:'技能本身：物理轉閃電',v:'50%',ic:'g_divret'},{s:'Morbid Grasp 烈士手套：物理轉冰冷',v:'10%',ic:'martyr'},{s:'佔總傷害',v:'約 12%',total:1}]},
 {n:'02',ic:'g_sacrifice',t:'附加混沌',sub:'生命變傷害（核心）',items:['w2'],title:'把生命變成傷害',chain:'獻祭 1,627 + 無光輪廓 844 + 巫印 313\n= 附加混沌 2,784 × 5.4 效用\n→ 佔總傷害 88%',
 desc:'萬血流核心。神聖制裁有 5.4 的傷害效用，附加傷害會放大 5.4 倍，所以把生命轉成附加混沌非常划算：獻祭輔助吃當前生命、無光輪廓吃生命消耗、巫印符文之結吃最大生命。生命越多，每一發就越痛。代價是每發都在燒自己的血，所以防禦 D5 的恢復機制是這個流派能連發的前提。',
 notes:['實戰每發依序扣：獻祭之心 10% → 獻祭輔助 20% → 消耗 3,379，血量一路往下掉，獻祭也跟著變弱。'],
