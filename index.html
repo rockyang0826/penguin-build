@@ -328,8 +328,10 @@ footer .upd{color:var(--fg);font-weight:600}
 
 <script>
 /* icons: sprite sheets (3 frames) for flasks and active gems */
-const SPR=new Set(['dreadmaiden','sinsrebirth','rotgut','diamond','ruby','g_divret','g_beidat','g_zealotry','g_arctic','g_tempest','g_steelskin','g_automation','g_despair','g_leap','g_clarity']);
+/* flasks and active gems use poedb's composited art (glass + liquid + frame, symbol on the coloured gem) instead of the 3-frame CDN sprite */
+const SPR=new Set();
 const EXT={god_arakaali:'webp',god_yugul:'webp'};
+['dreadmaiden','sinsrebirth','rotgut','diamond','ruby','g_divret','g_beidat','g_zealotry','g_arctic','g_tempest','g_steelskin','g_automation','g_despair','g_leap','g_clarity'].forEach(k=>EXT[k]='webp');
 /* faint background pattern of little side-view penguins: trotting, flapping, belly-sliding, napping */
 (function(){
   const c='#9A6500', w='#FFFFFF';
