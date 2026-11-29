@@ -54,9 +54,11 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 .simdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sim);margin-right:6px;vertical-align:2px}
 
 /* header */
-header.top{position:relative;padding-block:32px 22px;display:grid;gap:14px}
-header.top > *:not(.peng){position:relative;z-index:1}
-.peng{position:absolute;right:0;top:6px;width:clamp(130px,20vw,210px);height:auto;z-index:0;pointer-events:none}
+header.top{padding-block:32px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:start}
+.title-block,.intro{grid-column:1}
+.stats{grid-column:1 / -1}
+.hero-art{grid-column:2;grid-row:1 / span 2;margin:0;width:clamp(280px,34vw,420px);border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 20px rgba(80,50,10,.15);background:var(--panel-2)}
+.hero-art img{display:block;width:100%;height:auto}
 h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.6vw,40px);line-height:1.2}
 .tagline{font-family:var(--f-display);font-size:var(--fs-lg);font-weight:600;color:var(--mint);margin-top:2px}
 .subtitle{color:var(--muted);font-size:var(--fs-sm);margin-top:4px}
@@ -201,7 +203,9 @@ footer .upd{color:var(--fg);font-weight:600}
 @media (max-width:760px){
   .sheet{grid-template-columns:minmax(0,1fr)}
   .sheet-l{border-right:none;border-bottom:1px solid var(--line)}
-  .peng{opacity:.28;width:150px;top:0}
+  header.top{grid-template-columns:minmax(0,1fr)}
+  .hero-art{grid-column:1;grid-row:auto;width:100%}
+  .title-block{order:-1}
   .stat.big .v{font-size:26px}
   .stat{padding:8px 10px}
   .stat:not(.big){grid-column:span 6;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
@@ -214,20 +218,8 @@ footer .upd{color:var(--fg);font-weight:600}
 
 <div class="wrap">
 <header class="top">
-  <svg class="peng" viewBox="0 0 240 240" aria-hidden="true">
-    <ellipse cx="102" cy="222" rx="17" ry="7" fill="#F2A900"/><ellipse cx="140" cy="222" rx="17" ry="7" fill="#F2A900"/>
-    <path d="M62 146q-18 28 2 48q10-22 12-46z" fill="#3B4250"/>
-    <path d="M180 146q18 28-2 48q-10-22-12-46z" fill="#3B4250"/>
-    <ellipse cx="121" cy="160" rx="62" ry="64" fill="#3B4250"/>
-    <ellipse cx="121" cy="170" rx="44" ry="50" fill="#FFFBF3"/>
-    <circle cx="121" cy="92" r="50" fill="#3B4250"/>
-    <ellipse cx="104" cy="99" rx="21" ry="23" fill="#FFFBF3"/><ellipse cx="138" cy="99" rx="21" ry="23" fill="#FFFBF3"/>
-    <circle cx="106" cy="99" r="5.5" fill="#2B2723"/><circle cx="136" cy="99" r="5.5" fill="#2B2723"/>
-    <circle cx="108" cy="97" r="2" fill="#fff"/><circle cx="138" cy="97" r="2" fill="#fff"/>
-    <ellipse cx="94" cy="112" rx="7.5" ry="4.5" fill="#F7A6A0" opacity=".85"/><ellipse cx="148" cy="112" rx="7.5" ry="4.5" fill="#F7A6A0" opacity=".85"/>
-    <path d="M112 109q9-5 18 0q-9 12-18 0z" fill="#F2A900" stroke="#C98A00" stroke-width="1.2" stroke-linejoin="round"/>
-  </svg>
-  <div>
+  <figure class="hero-art"><img src="icons/hero-768.jpg" srcset="icons/hero-768.jpg 768w, icons/hero-1200.jpg 1200w" sizes="(max-width:760px) 100vw, 420px" width="1536" height="1024" alt="浮世繪風格的企鵝道士，手持桃木劍與蛇首古銅握把，身後是雷雲與金色閃電"></figure>
+  <div class="title-block">
     <h1>萬血衛士神聖復仇</h1>
     <div class="tagline">萬血高格擋的打王流派</div>
     <div class="subtitle">角色：學習中的企鵝 · 神聖制裁 衛士 · Lv97 決鬥者 / 衛士 + 迷霧之王 · PoE 3.30</div>
