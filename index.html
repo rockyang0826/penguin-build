@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>學習中的企鵝</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Bitter:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: "企鵝日出" — warm white page, penguin-beak yellow accent, charcoal text; a kawaii penguin sits behind the header. Item slots are warm parchment with a yellow glow, tooltips are cream cards edged in the rarity color (bottom sheet on phones). Six-step type scale. Single light look on purpose. */
+:root{
+  --bg:#FBF7F0; --panel:#FFFFFF; --panel-2:#F6F0E6;
+  --line:#E6DCCB; --line-soft:#EFE7DA;
+  --fg:#2B2723; --muted:#7A6E62; --faint:#A0937F;
+  --mint:#9A6500; --sun:#E8A200; --sun-soft:#FFF1CC;
+  --slot:#F5ECDD; --slot-2:#EFE4D1; --slot-line:#E0D0B5; --mint-glow:rgba(232,162,0,.28);
+  --unique:#B9531A; --rare:#8A6D00; --magic:#4152C4; --gem:#1F7F74;
+  --sim:#2F6F8F;
+  --f-display:"Bitter","Noto Serif TC","PingFang TC",serif;
+  --f-body:"Barlow","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  /* type scale: six steps + display */
+  --fs-xs:11px; --fs-sm:12.5px; --fs-md:14px; --fs-base:15px; --fs-lg:18px; --fs-xl:22px; --fs-2xl:32px;
+  --u:clamp(30px, calc((100vw - 100px) / 8), 46px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:radial-gradient(1100px 520px at 75% -12%, #FFE7AE, transparent 70%),var(--pengpat,none);background-repeat:no-repeat,repeat;background-size:auto,320px 280px;color:var(--fg);font-family:var(--f-body);font-size:var(--fs-base);line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:var(--mint);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+.tag{display:inline-block;font-size:var(--fs-xs);font-weight:600;letter-spacing:.06em;padding:0 6px;border-radius:2px;white-space:nowrap;line-height:1.7;vertical-align:1px}
+.tag.sim{background:rgba(47,111,143,.12);color:var(--sim)}
+.eyebrow{font-size:var(--fs-xs);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;font-weight:600}
+.ic{display:inline-block;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
+.ic.spr{background-size:300% 100%;background-position:0 0}
+.ic.ln{background-size:62%}
+.simdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sim);margin-right:6px;vertical-align:2px}
+
+/* header */
+header.top{position:relative;padding-block:32px 22px;display:grid;gap:14px}
+header.top > *:not(.peng){position:relative;z-index:1}
+.peng{position:absolute;right:0;top:6px;width:clamp(130px,20vw,210px);height:auto;z-index:0;pointer-events:none}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.6vw,40px);line-height:1.2}
+.tagline{font-family:var(--f-display);font-size:var(--fs-lg);font-weight:600;color:var(--mint);margin-top:2px}
+.subtitle{color:var(--muted);font-size:var(--fs-sm);margin-top:4px}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--fs-sm);align-items:center;margin-top:6px}
+.links .upd{color:var(--faint)}
+.intro{max-width:64ch;margin:0;color:var(--muted)}
+.intro b{color:var(--fg);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:1px;grid-column:span 2;min-width:0}
+.stat .k{font-size:var(--fs-xs);color:var(--muted);letter-spacing:.04em}
+.stat .v{font-family:var(--f-mono);font-size:var(--fs-lg);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .s{font-size:var(--fs-xs);color:var(--faint)}
+.stat.big{grid-column:span 3;border-color:var(--sun);background:var(--sun-soft);padding:14px 16px}
+.stat.big .k{font-size:var(--fs-sm);color:var(--mint);font-weight:600}
+.stat.big .v{font-size:var(--fs-2xl);color:var(--fg);line-height:1.15}
+.stat.big .s{font-size:var(--fs-sm);color:var(--muted)}
+
+section{padding-block:28px 6px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
+.sec-head h2{font-family:var(--f-display);font-size:var(--fs-xl);font-weight:700}
+.sec-head p{margin:0;color:var(--muted);font-size:var(--fs-md)}
+
+/* mechanics bar */
+.mech-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(251,247,240,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-top:6px}
+.mech-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
+.formula{font-size:var(--fs-md);color:var(--mint);font-weight:600}
+.tabs{display:flex;gap:18px}
+.tab{font:inherit;font-size:var(--fs-md);background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:6px 0;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--mint);border-bottom-color:var(--sun);font-weight:600}
+.stepper-wrap{position:relative}
+.stepper-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:64px;pointer-events:none;background:linear-gradient(to right,rgba(251,247,240,0),rgba(251,247,240,.97));transition:opacity .2s}
+.stepper-wrap.at-end::after{opacity:0}
+.stepper{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.steps{display:flex;min-width:max-content;padding:12px 0}
+.step{font:inherit;background:none;border:none;color:var(--muted);cursor:pointer;width:124px;padding:0 6px;display:grid;justify-items:center;gap:5px;text-align:center;position:relative}
+.step::before{content:"";position:absolute;top:22px;left:0;right:0;height:1px;background:var(--line);z-index:0}
+.step:first-child::before{left:50%} .step:last-child::before{right:50%}
+.node{width:44px;height:44px;border-radius:50%;border:1px solid var(--slot-line);background:var(--slot);display:grid;place-items:center;position:relative;z-index:1;transition:border-color .15s,box-shadow .15s}
+.node .ic{width:30px;height:30px}
+.node .badge-n{position:absolute;top:-4px;right:-6px;font-family:var(--f-mono);font-size:var(--fs-xs);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 4px;color:var(--muted);line-height:1.4}
+.step .lbl{font-size:var(--fs-sm);font-weight:600;line-height:1.3;color:var(--fg)}
+.step .sub{font-size:var(--fs-xs);line-height:1.35;color:var(--faint)}
+.step:hover .node{border-color:var(--sun)}
+.step[aria-current="true"] .node{border-color:var(--sun);box-shadow:0 0 0 3px rgba(232,162,0,.28),0 0 16px rgba(232,162,0,.35)}
+.step[aria-current="true"] .node .badge-n{border-color:var(--sun);background:var(--sun);color:var(--fg)}
+.step[aria-current="true"] .lbl{color:var(--mint)}
+.mech-mini{display:none;align-items:center;gap:8px;padding:6px 0 8px}
+.mech-mini button{font:inherit;font-size:var(--fs-md);border:1px solid var(--line);background:var(--panel);color:var(--mint);border-radius:6px;padding:4px 10px;cursor:pointer;line-height:1.3}
+.mech-mini .mini-label{flex:1;min-width:0;font-weight:600;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.mech-mini .mini-label b{color:var(--mint);font-family:var(--f-mono);font-weight:600;margin-right:6px}
+
+/* step sheet */
+.sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--line);background:var(--panel);border-radius:6px;margin-top:14px;box-shadow:0 1px 2px rgba(60,40,10,.05)}
+.sheet-l{padding:20px;border-right:1px solid var(--line);display:grid;align-content:start;gap:12px;min-width:0}
+.sheet-r{padding:20px;min-width:0;display:grid;align-content:start;gap:12px}
+.sheet h3{font-family:var(--f-display);font-size:var(--fs-xl);font-weight:700;color:var(--mint);line-height:1.35}
+.desc{margin:0;max-width:62ch}
+.notes{margin:0;padding-left:1.1em;color:var(--muted);font-size:var(--fs-md);display:grid;gap:4px}
+.fold{border-top:1px solid var(--line-soft);padding-top:8px}
+.fold > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--fs-xs);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;font-weight:600}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::before{content:"▸";color:var(--sun);font-size:var(--fs-sm);transition:transform .15s}
+.fold[open] > summary::before{transform:rotate(90deg)}
+.fold > summary .legend-sim{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500;color:var(--faint)}
+.sheet-r .fold{border-top:none;padding-top:0}
+.chain{font-family:var(--f-mono);font-size:var(--fs-sm);color:var(--muted);padding-top:8px;white-space:pre-wrap;word-break:break-word;line-height:1.7}
+.tbl-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
+th{text-align:left;font-weight:500;font-size:var(--fs-xs);letter-spacing:.06em;color:var(--faint);border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line-soft);padding:7px 8px;vertical-align:middle}
+td.src{display:flex;align-items:center;gap:10px}
+td.src .ic{width:30px;height:30px;background-color:var(--slot);border-radius:6px}
+td.v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--mint)}
+tr.total td{border-top:1px solid var(--line);border-bottom:none;font-weight:700}
+tr.total td.v{color:var(--fg)}
+
+/* equipment */
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.actor{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:14px;align-content:start;min-width:0}
+.actor-h{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line-soft);padding-bottom:10px}
+.badge{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--sun);background:var(--sun-soft);color:var(--mint);font-family:var(--f-display);font-weight:700;font-size:var(--fs-md);border-radius:6px}
+.actor-h h3{font-family:var(--f-display);font-size:var(--fs-lg);font-weight:700}
+.actor-h p{margin:0;font-size:var(--fs-sm);color:var(--muted)}
+.doll{display:grid;grid-template-columns:repeat(8,var(--u));grid-auto-rows:var(--u);gap:4px;justify-content:center}
+.wick{display:grid;grid-template-columns:repeat(6,var(--u));grid-auto-rows:var(--u);gap:4px;justify-content:center}
+.gear{font:inherit;color:var(--fg);background:var(--slot);border:1px solid var(--slot-line);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 18px rgba(160,110,40,.12);padding:4px;cursor:pointer;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2px;min-width:0;min-height:0;transition:opacity .15s,border-color .15s}
+.gear .art{background:radial-gradient(var(--mint-glow),transparent 72%);border-radius:2px;min-height:0;display:grid;place-items:center;overflow:hidden}
+.gear .art .ic{width:100%;height:100%}
+.gear .nm{font-family:var(--f-display);font-size:var(--fs-xs);font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.gear.unique .nm{color:var(--unique)} .gear.rare .nm{color:var(--rare)} .gear.magic .nm{color:var(--magic)}
+.gear.small{padding:3px} .gear.small .nm{display:none}
+.gear.dim{opacity:.62;filter:grayscale(.5)}
+.gear.dim:hover{opacity:1;filter:none}
+.gear.target{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun),0 0 12px rgba(232,162,0,.45);opacity:1}
+.gear:hover{opacity:1;border-color:var(--sun)}
+.flask-row{display:flex;gap:4px;justify-content:center;border:1px solid var(--slot-line);background:var(--slot-2);border-radius:4px;padding:4px}
+.flask-row .gear{width:var(--u);height:calc(var(--u) * 2 + 4px)}
+.legend{font-size:var(--fs-sm);color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--sun);box-shadow:0 0 6px rgba(232,162,0,.5);border-radius:2px;vertical-align:-2px;margin-right:4px}
+
+/* tooltip: floating card on desktop, bottom sheet on phones */
+[data-tip]{cursor:help}
+.gear[data-tip],.tile[data-tip]{cursor:pointer}
+#tip{position:fixed;z-index:50;width:min(320px,calc(100vw - 24px));background:#FFFDF8;color:var(--fg);border:1px solid var(--tip-c,var(--line));border-top-width:3px;border-radius:6px;box-shadow:0 12px 32px rgba(120,80,20,.22);pointer-events:none;text-align:center;font-size:var(--fs-md);line-height:1.5;overflow:hidden}
+#tip .th{padding:8px 12px 7px;border-bottom:1px solid var(--line-soft);background:linear-gradient(#FFF4D8,#FFFAEE)}
+#tip .tn{font-family:var(--f-display);font-weight:700;font-size:var(--fs-base);color:var(--tip-c,var(--fg));line-height:1.3}
+#tip .tb{font-size:var(--fs-sm);color:var(--muted)}
+#tip .tm{padding:8px 12px;display:grid;gap:2px;color:var(--magic)}
+#tip .tm + .tw{border-top:1px solid var(--line-soft)}
+#tip .tw{padding:7px 12px 9px;color:var(--mint);font-size:var(--fs-sm);background:var(--panel-2)}
+#tip .ts{padding:0 12px 8px}
+#tip .grip{display:none}
+#tip.sheet-mode{left:0 !important;right:0;top:auto !important;bottom:0;width:100%;max-height:62vh;overflow-y:auto;border-radius:14px 14px 0 0;border-width:0;border-top:3px solid var(--tip-c,var(--line));pointer-events:auto;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 30px rgba(120,80,20,.25)}
+#tip.sheet-mode .grip{display:block;font-size:var(--fs-xs);color:var(--faint);padding:6px 0 0;background:#FFFAEE}
+#tip.sheet-mode .grip::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+
+/* trays */
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.block{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.block h4{font-family:var(--f-display);font-size:var(--fs-md);font-weight:700;color:var(--mint);display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+.block h4 span{font-family:var(--f-body);font-size:var(--fs-xs);color:var(--faint);font-weight:500}
+.icon-grid{display:flex;flex-wrap:wrap;gap:6px}
+.tile{font:inherit;width:52px;height:52px;border:1px solid var(--slot-line);background:radial-gradient(var(--mint-glow),transparent 72%),var(--slot);border-radius:6px;display:grid;place-items:center;padding:5px;position:relative;color:var(--fg)}
+.tile .ic{width:100%;height:100%}
+.tile:hover,.tile:focus-visible{border-color:var(--sun);box-shadow:0 0 10px rgba(232,162,0,.4)}
+.tile.unique{border-color:rgba(185,83,26,.45)}
+.tile.support .ic{width:78%;height:78%}
+.tile .cnt{position:absolute;right:3px;bottom:1px;font-family:var(--f-mono);font-size:var(--fs-xs);color:var(--fg);text-shadow:0 0 3px #fff,0 0 3px #fff}
+
+/* gems */
+.gems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));border:1px solid var(--line);background:var(--panel);border-radius:6px}
+.group{padding:12px 14px;display:grid;gap:6px;align-content:start;border-right:1px solid var(--line-soft)}
+.group h4{font-family:var(--f-display);font-size:var(--fs-md);font-weight:700;color:var(--mint);border-bottom:1px solid var(--line-soft);padding-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.group h4 span{font-family:var(--f-body);font-size:var(--fs-xs);color:var(--faint);font-weight:500}
+.group .note{font-size:var(--fs-xs);color:var(--faint);margin:2px 0 0}
+.other{margin-top:10px}
+
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;font-size:var(--fs-sm);color:var(--muted);display:grid;gap:4px}
+footer ul{margin:0;padding-left:1.1em}
+footer .upd{color:var(--fg);font-weight:600}
+
+@media (max-width:760px){
+  .sheet{grid-template-columns:minmax(0,1fr)}
+  .sheet-l{border-right:none;border-bottom:1px solid var(--line)}
+  .peng{opacity:.28;width:150px;top:0}
+  .stat.big .v{font-size:26px}
+  .stat{padding:8px 10px}
+  .stat:not(.big){grid-column:span 6;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+  .stat:not(.big) .v{grid-row:1 / 3;grid-column:2}
+  .mech-bar.stuck .mech-top,.mech-bar.stuck .stepper-wrap{display:none}
+  .mech-bar.stuck .mech-mini{display:flex}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <svg class="peng" viewBox="0 0 240 240" aria-hidden="true">
+    <ellipse cx="102" cy="222" rx="17" ry="7" fill="#F2A900"/><ellipse cx="140" cy="222" rx="17" ry="7" fill="#F2A900"/>
+    <path d="M62 146q-18 28 2 48q10-22 12-46z" fill="#3B4250"/>
+    <path d="M180 146q18 28-2 48q-10-22-12-46z" fill="#3B4250"/>
+    <ellipse cx="121" cy="160" rx="62" ry="64" fill="#3B4250"/>
+    <ellipse cx="121" cy="170" rx="44" ry="50" fill="#FFFBF3"/>
+    <circle cx="121" cy="92" r="50" fill="#3B4250"/>
+    <ellipse cx="104" cy="99" rx="21" ry="23" fill="#FFFBF3"/><ellipse cx="138" cy="99" rx="21" ry="23" fill="#FFFBF3"/>
+    <circle cx="106" cy="99" r="5.5" fill="#2B2723"/><circle cx="136" cy="99" r="5.5" fill="#2B2723"/>
+    <circle cx="108" cy="97" r="2" fill="#fff"/><circle cx="138" cy="97" r="2" fill="#fff"/>
+    <ellipse cx="94" cy="112" rx="7.5" ry="4.5" fill="#F7A6A0" opacity=".85"/><ellipse cx="148" cy="112" rx="7.5" ry="4.5" fill="#F7A6A0" opacity=".85"/>
+    <path d="M112 109q9-5 18 0q-9 12-18 0z" fill="#F2A900" stroke="#C98A00" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <h1>學習中的企鵝</h1>
+    <div class="tagline">萬血高格擋的打王流派</div>
+    <div class="subtitle">神聖制裁 衛士 · Lv97 決鬥者 / 衛士 + 迷霧之王 · PoE 3.30</div>
+    <nav class="links" aria-label="外部連結">
+      <a href="https://maxroll.gg/poe/pob/8v1m1l08" target="_blank" rel="noopener">PoB ↗</a>
+      <a href="https://youtu.be/0E-asFd6nXQ" target="_blank" rel="noopener">YouTube ↗</a>
+      <span class="upd">最後更新 2026-11-29 · PoE 3.30</span>
+    </nav>
+  </div>
+  <p class="intro">神聖制裁是唯一的傷害來源，傷害數字以<b>巔峰頭目</b>為基準。它是復仇技能，格擋之後才能放。傷害的 88% 來自<b>把生命變成混沌傷害</b>，所以疊生命就是同時疊傷害和坦度。打巔峰頭目很穩，格擋 96%；弱點是腐化地面這類持續傷害。</p>
+  <div class="stats">
+    <div class="stat big"><span class="k">生命</span><span class="v">15,604</span><span class="s">生命同時是傷害來源</span></div>
+    <div class="stat big"><span class="k">格擋 攻擊 / 法術</span><span class="v">96 / 95%</span><span class="s">技能不止的幸運格擋</span></div>
+    <div class="stat"><span class="k">PoB DPS · 巔峰頭目</span><span class="v">522,792</span><span class="s">PoB 的巔峰頭目設定</span></div>
+    <div class="stat"><span class="k">抗性 火 / 冰 / 電 / 混</span><span class="v">81/78/78/49</span><span class="s">對持續傷害混沌 75%</span></div>
+    <div class="stat"><span class="k">每秒施放</span><span class="v">0.40</span><span class="s">PoB 面板，只算冷卻；另有 70% 機率連發</span></div>
+  </div>
+</header>
+
+<section id="mechanics" aria-labelledby="mech-title">
+  <div class="sec-head"><h2 id="mech-title">流派機制</h2><p>依序點 01 → 08；選到的步驟會在下方說明，相關裝備會亮起黃框</p></div>
+  <div id="mech-sentinel"></div>
+  <div class="mech-bar" id="mech-bar">
+    <div class="mech-top">
+      <div class="formula" id="formula"></div>
+      <div class="tabs" role="tablist" aria-label="機制分頁">
+        <button class="tab" role="tab" data-tab="dmg" aria-selected="true">傷害引擎</button>
+        <button class="tab" role="tab" data-tab="def" aria-selected="false">玩家防禦</button>
+      </div>
+    </div>
+    <div class="stepper-wrap" id="stepper-wrap"><div class="stepper" id="stepper"><div class="steps" id="steps"></div></div></div>
+    <div class="mech-mini">
+      <button id="mini-prev" aria-label="上一步">‹</button>
+      <span class="mini-label" id="mini-label"></span>
+      <button id="mini-next" aria-label="下一步">›</button>
+      <button id="mini-tab" aria-label="切換分頁"></button>
+    </div>
+  </div>
+  <article class="sheet" aria-live="polite">
+    <div class="sheet-l">
+      <span class="eyebrow" id="s-eyebrow"></span>
+      <h3 id="s-title"></h3>
+      <p class="desc" id="s-desc"></p>
+      <ul class="notes" id="s-notes"></ul>
+      <details class="fold" id="fold-chain"><summary>計算過程</summary><div class="chain" id="s-chain"></div></details>
+    </div>
+    <div class="sheet-r">
+      <details class="fold" id="fold-src"><summary>物品、技能與來源<span class="legend-sim"><i class="simdot"></i>PoB 未模擬</span></summary>
+        <div class="tbl-wrap"><table><thead><tr><th>來源</th><th style="text-align:right">數值</th></tr></thead><tbody id="s-rows"></tbody></table></div>
+      </details>
+    </div>
+  </article>
+</section>
+
+<section id="equipment" aria-labelledby="eq-title">
+  <div class="sec-head"><h2 id="eq-title">裝備</h2><p>滑鼠移到裝備上（手機點一下）看詞綴和用途</p></div>
+  <div class="legend"><span><i></i>目前機制步驟用到的裝備</span><span id="legend-step"></span></div>
+  <div class="actors" style="margin-top:10px">
+    <div class="actor" data-actor="p">
+      <div class="actor-h"><span class="badge">P</span><div><h3>玩家</h3><p>格擋 · 生命 · 復仇</p></div></div>
+      <div class="doll" id="doll"></div>
+    </div>
+    <div class="actor" data-actor="w">
+      <div class="actor-h"><span class="badge">W</span><div><h3>柳條人</h3><p>臟器 · 3.30 聯盟機制 · PoB 全部未模擬</p></div></div>
+      <div class="wick" id="wick"></div>
+      <div class="block"><h4>神祇<span>主神 · 次神</span></h4><div class="icon-grid" id="tray-god"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="jewel-tray" aria-labelledby="jw-title">
+  <div class="sec-head"><h2 id="jw-title">珠寶 · 符文之結 · 紋身</h2><p>玩家 · 天賦樹 · 滑鼠移到圖示上看說明</p></div>
+  <div class="blocks">
+    <div class="block"><h4>珠寶<span>傳奇珠寶</span></h4><div class="icon-grid" id="tray-jewel"></div></div>
+    <div class="block"><h4>符文之結<span>Runegraft</span></h4><div class="icon-grid" id="tray-rune"></div></div>
+    <div class="block"><h4>紋身<span>Tattoo</span></h4><div class="icon-grid" id="tray-tattoo"></div></div>
+  </div>
+</section>
+
+<section id="gem-links" aria-labelledby="gm-title">
+  <div class="sec-head"><h2 id="gm-title">寶石連結</h2><p>四組必要連結 · 其他插槽可以自由調整</p></div>
+  <div class="eyebrow" style="margin-bottom:6px">必要連結</div>
+  <div class="gems" id="gems-req"></div>
+  <div class="eyebrow other" style="margin-bottom:6px">其他連結</div>
+  <div class="gems" id="gems-other"></div>
+</section>
+
+<footer>
+  <span class="upd">最後更新 2026-11-29 · PoE 3.30 · PoB 2.69</span>
+  <span>數字來自 PoB 2.69（巔峰頭目設定）。藍色圓點標示「PoB 未模擬」的效果，依作者實測或手算補上。物品與寶石圖示來自 GGG 官方圖庫（web.poecdn.com）。</span>
+  <span>參考資料：</span>
+  <ul>
+    <li><a href="https://fr.pathofexile.com/forum/view-thread/3549018" target="_blank" rel="noopener">3.25 Divine Retribution Gladiator 攻略（官方論壇）</a></li>
+    <li><a href="https://www.poebuilds.cc/poe1/build/5ABpd48WsdE" target="_blank" rel="noopener">Divine Retribution Gladiator（poebuilds.cc，3.25）</a></li>
+  </ul>
+</footer>
+</div>
+
+<script>
+/* icons: sprite sheets (3 frames) for flasks and active gems */
+const SPR=new Set(['dreadmaiden','sinsrebirth','rotgut','diamond','ruby','g_divret','g_beidat','g_zealotry','g_arctic','g_tempest','g_steelskin','g_automation','g_despair','g_leap','g_clarity']);
+const EXT={god_arakaali:'webp',god_yugul:'webp'};
+/* faint background pattern of little line penguins: standing, waving, sliding, sleeping */
+(function(){
+  const c='#9A6500';
+  const pen=v=>{
+    const eyes=v==='sleep'?'<path d="M23 20q2 2 4 0M33 20q2 2 4 0"/>':`<circle cx="25" cy="20" r="1.6" fill="${c}" stroke="none"/><circle cx="35" cy="20" r="1.6" fill="${c}" stroke="none"/>`;
+    const right=v==='wave'?'<path d="M47 34q9-6 8-16"/>':'<path d="M47 36q6 10 0 18"/>';
+    const extra=v==='sleep'?'<path d="M45 4h6l-6 6h6M53 0h4l-4 4h4"/>':'';
+    return `<ellipse cx="30" cy="40" rx="18" ry="22"/><ellipse cx="30" cy="44" rx="11" ry="15"/><circle cx="30" cy="20" r="13"/>${eyes}<path d="M27 25l3 3 3-3z"/><path d="M13 36q-6 10 0 18"/>${right}<path d="M22 62l-5 3h9zM38 62l5 3h-9z"/>${extra}`;
+  };
+  const at=(x,y,s,r,v)=>`<g transform="translate(${x} ${y}) rotate(${r} 30 35) scale(${s})">${pen(v)}</g>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="280" viewBox="0 0 320 280"><g fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".08">`
+    +at(18,14,1,-6,'stand')+at(178,24,.9,8,'wave')+at(96,150,.95,-72,'stand')
+    +'<path d="M70 200h-18M74 210h-24M70 220h-16"/>'
+    +at(222,168,.9,0,'sleep')+at(262,94,.62,10,'stand')+at(16,214,.6,-10,'wave')
+    +`</g></svg>`;
+  document.documentElement.style.setProperty('--pengpat',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
+/* line icons for concepts without game art (passives, ascendancy, life, resistance) */
+const LN={
+ln_life:'<path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/>',
+ln_passive:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/>',
+ln_asc:'<path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9z"/><path d="M4 20.5h16"/>',
+ln_res:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'};
+const lnUrl=k=>`url(&quot;data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9A6500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${LN[k]}</svg>`)}&quot;)`;
+const icon=(k,cls='',tip=true)=>{
+  if(!k) return `<span class="ic ln ${cls}" style='background-image:${lnUrl('ln_passive')}'></span>`;
+  if(LN[k]) return `<span class="ic ln ${cls}" style='background-image:${lnUrl(k)}'></span>`;
+  return `<span class="ic ${SPR.has(k)?'spr':''} ${cls}" ${tip?`data-tip="${k}"`:''} style="background-image:url('icons/${k}.${EXT[k]||'png'}')"></span>`;
+};
+document.querySelectorAll('[data-ic]').forEach(e=>{e.style.backgroundImage=`url('icons/${e.dataset.ic}.png')`});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+
+const MECH={
+dmg:{formula:'最終 DPS ≈ 平均擊中 × 每秒施放 × 敵方修正',steps:[
+{n:'01',ic:'g_divret',t:'基礎傷害與轉換',sub:'物理 → 閃電 / 冰冷',items:['hd','gl'],title:'技能本體只是陪襯',chain:'神聖制裁 Lv21 物理 2,696–4,045\n→ 50% 轉閃電（技能）+ 10% 轉冰冷（手套）\n→ 只佔總傷害約 12%',
+desc:'神聖制裁本身是物理技能，一半轉成閃電。但在這個版本裡，技能本體的傷害只是陪襯，被敵人的抗性和物理減傷吃掉後只剩約 12%。真正的主力是下一步：用獻祭輔助和無光輪廓，把生命換成附加混沌。',
+rows:[{s:'神聖制裁 (Divine Retribution) Lv21 基礎物理',v:'2,696–4,045',ic:'g_divret'},{s:'技能本身：物理轉閃電',v:'50%',ic:'g_divret'},{s:'Morbid Grasp 烈士手套：物理轉冰冷',v:'10%',ic:'martyr'},{s:'佔總傷害',v:'約 12%',total:1}]},
+{n:'02',ic:'g_sacrifice',t:'附加混沌',sub:'生命變傷害（核心）',items:['w2'],title:'把生命變成傷害',chain:'獻祭 1,627 + 無光輪廓 844 + 巫印 313\n= 附加混沌 2,784 × 5.4 效用\n→ 佔總傷害 88%',
+desc:'萬血流核心。神聖制裁有 5.4 的傷害效用，附加傷害會放大 5.4 倍，所以把生命轉成附加混沌非常划算：獻祭輔助吃當前生命、無光輪廓吃生命消耗、巫印符文之結吃最大生命。生命越多，每一發就越痛。代價是每發都在燒自己的血，所以防禦 D5 的恢復機制是這個流派能連發的前提。',
+notes:['實戰每發依序扣：獻祭之心 10% → 獻祭輔助 20% → 消耗 3,379，血量一路往下掉，獻祭也跟著變弱。'],
+rows:[{s:'獻祭輔助 (Sacrifice)：獻祭 20% 當前生命',v:'1,627',ic:'g_sacrifice'},{s:'無光輪廓（迷霧之王）：生命消耗的 25%',v:'844'},{s:'巫印符文之結：生命的 2%',v:'313'},{s:'合計 × 5.4 傷害效用',v:'2,784',total:1},{s:'獻祭之心：施法先獻祭 10% 生命，壓低獻祭輔助',v:'先扣',ic:'rathpith',sim:1}]},
+{n:'03',ic:'ln_life',t:'生命消耗',sub:'消耗越高越痛',items:['hd'],title:'生命消耗 3,379',chain:'基礎 24 × 輔助倍率 3.31\n× 魔力轉生命 1.15 ÷ 消耗效用 1.25\n= 3,379 生命',
+desc:'無光輪廓把技能的魔力消耗變成生命消耗，再把消耗的 25% 變成附加混沌。所以輔助寶石的消耗倍率反而是加傷害；消耗效用天賦會降低一點傷害，換來每發少燒一點血。獻祭之心的 10% 獻祭不算在消耗裡，不會加到無光輪廓上。',
+rows:[{s:'基礎消耗',v:'24',ic:'g_divret'},{s:'輔助寶石消耗倍率（含頭盔內建兩個）',v:'× 3.31',ic:'magistrate'},{s:'無光輪廓：魔力轉生命',v:'× 1.15'},{s:'消耗效用（冷酷、生命與消耗效用 ×3）',v:'÷ 1.25'},{s:'生命消耗',v:'3,379',total:1}]},
+{n:'04',ic:'cord',t:'施放頻率',sub:'冷卻 2.508 秒',items:['bl'],title:'被冷卻卡住',chain:'冷卻 4 秒 ÷ 1.60 冷卻恢復 = 2.508 秒\n→ PoB 每秒 0.40 次（只算冷卻）\n① 70%：維持可用，直接連發\n② 沒連發時 20%：不進冷卻，等下次格擋\n③ 其餘：進 2.508 秒冷卻',
+desc:'復仇技能的問題是冷卻很長。3.25 的神聖制裁攻略整理了五種解法：副技能、讓別的復仇技能變可用、堆冷卻恢復、多次冷卻使用、機率不消耗冷卻。這個版本用兩種效果，而且它們不是同時成立的：精準復仇和絕不饒恕相加到 70%，每次施放後有 70% 機率技能維持可用、可以直接連發；沒有連發的時候，時間符文之結還有 20% 機率不進冷卻，技能要等下一次格擋才能再用，但不必等 2.508 秒的冷卻。',
+notes:['連發：每次施放有 70% 機率維持可用，一輪平均約連放 3.3 發（1 ÷ 0.3），連發時以施放上限每秒 2.30 次在打。','沒連發時：那 30% 裡有 20% 不進冷卻（約佔全部施放的 6%），等下一次格擋就能再用；剩下約 24% 才進 2.508 秒冷卻。','沒格擋時的備案：柳條人上肢（每 4 秒可用一次）、恐懼仕女的聖禮（高血喝必定可用）。'],
+rows:[{s:'神聖制裁品質 30%（寶石 20% + 珠寶洞顏色 10%）',v:'+30%',ic:'g_divret'},{s:'復仇技能冷卻恢復（天賦）×2',v:'+30%'},{s:'技能冷卻',v:'2.508 秒',total:1},{s:'精準復仇（衛士昇華）：施放後維持可用、不耗冷卻',v:'50%',sim:1},{s:'絕不饒恕（腰帶塗油）：同上，與精準復仇相加',v:'20%',ic:'cord',sim:1},{s:'① 直接連發（一輪平均約 3.3 發）',v:'70%',sim:1,total:1},{s:'時間符文之結：沒連發時不進冷卻，等下次格擋再用',v:'20%',ic:'rg_time',sim:1},{s:'② 沒連發但不進冷卻（30% × 20%）',v:'約 6%',sim:1,total:1},{s:'③ 進 2.508 秒冷卻（30% × 80%）',v:'約 24%',total:1}]},
+{n:'05',ic:'marylene',t:'暴擊',sub:'低暴擊率換高暴傷',items:['am','hd','w2','f3'],title:'瑪莉琳的賭注',chain:'(6% + 3%) × 6.37 × 0.52 = 29.81%\n暴擊傷害 × 6.22\n綜合暴擊收益 × 2.556',
+desc:'瑪莉琳的護體之符用 48% 更少暴擊率，換 +283% 暴擊傷害。獻祭之心每 100 生命給 3% 法術暴擊率，萬血讓暴擊率又拉回將近 30%。殘酷反駁讓每第 4 發復仇技能必定暴擊，平均傷害再約乘 1.36，PoB 沒有算進面板。',
+rows:[{s:'技能基礎暴擊率',v:'6%',ic:'g_divret'},{s:'Hypnotic Halo 行政者戰冠',v:'+3% 基礎',ic:'magistrate'},{s:'獻祭之心：每 100 生命 3%',v:'+468%',ic:'rathpith'},{s:'狂熱 / 神聖啟蒙',v:'+39% / +30%',ic:'g_zealotry'},{s:"瑪莉琳的護體之符 (Marylene's Fallacy)",v:'48% 更少',ic:'marylene'},{s:'暴擊傷害：基礎 50 + 瑪莉琳 283 + 增加暴擊傷害 153 + Rune Blow 36',v:'× 6.22',ic:'g_icd'},{s:'殘酷反駁：每第 4 發復仇技能必暴',v:'約 × 1.36',sim:1}]},
+{n:'06',ic:'rathpith',t:'增加傷害',sub:'一半來自盾牌',items:['w2','w1','hd','gl'],title:'盾牌跟著生命漲',chain:'獻祭之心 468% + Rune Blow 127%\n+ 力量 78% + …\n= 混沌 +808% → × 9.08',
+desc:'獻祭之心每 100 最大生命給 3% 法術傷害，15,604 生命就是 468%，超過所有增傷的一半。疊生命比疊傷害詞綴更有效，有財力的話，可以用易變瓦爾寶珠把「每 100 最大生命給 3% 法術傷害」撐到 4%。',
+rows:[{s:'獻祭之心：每 100 生命 3% 法術傷害',v:'468%',ic:'rathpith'},{s:'Rune Blow 瓦爾權杖',v:'127%',ic:'vaalsceptre'},{s:'力量',v:'78%'},{s:'戰鬥節奏（復仇技能）',v:'30%'},{s:'Hypnotic Halo',v:'23%',ic:'magistrate'},{s:'神聖啟蒙',v:'20%'},{s:'其他（復仇技能傷害、手套、制裁、獻祭品質）',v:'62%',ic:'martyr'},{s:'混沌合計',v:'+808%',total:1}]},
+{n:'07',ic:'g_beidat',t:'更多傷害',sub:'× 3.18',items:['w1','hd'],title:'五個獨立乘數',chain:'集中效應 39% × 貝達特誓約 35%\n× 殘酷 24% × 持續時間縮短 19%\n× 狂熱 15% = × 3.18',
+desc:'頭盔內建集中效應和持續時間縮短，等於多兩個輔助。貝達特誓約靠 Rune Blow 的工藝「使用技能時觸發」自動放，PoB 算出增幅覆蓋率 100%。誓約另外讓範圍法術在螺旋範圍內多打 8 個區域，估計一發約重複擊中 6 次；這部分 PoB 沒有算。',
+rows:[{s:'集中效應（頭盔內建）',v:'39%',ic:'magistrate'},{s:'貝達特誓約 (Pact of Beidat)，覆蓋率 100%',v:'35%',ic:'g_beidat'},{s:'貝達特誓約：額外螺旋區域，一發約重複擊中',v:'約 6 次',ic:'g_beidat',sim:1},{s:'殘酷輔助',v:'24%',ic:'g_cruelty'},{s:'持續時間縮短（頭盔內建）',v:'19%',ic:'magistrate'},{s:'狂熱',v:'15%',ic:'g_zealotry'},{s:'合計',v:'× 3.18',total:1}]},
+{n:'08',ic:'g_despair',t:'敵方修正',sub:'絕望壓混沌抗',items:['w2'],title:'讓頭目的混沌抗變負的',chain:'混沌 30% − 絕望 33% = −3% → × 1.03\n閃電 / 冰冷 50% → × 0.50\n物理減傷 24% → × 0.76',
+desc:'主力是混沌，所以絕望是最重要的詛咒，把頭目的混沌抗壓到負值。技能本體的閃電和冰冷部分沒有穿透，打巔峰頭目時打折很多，但它們本來就只佔 12%。另外可以考慮由星團珠寶上面拿壓倒性惡意或者是用恐怖平衡拿取凋零效果。',
+rows:[{s:'混沌（佔 88%）：30% − 絕望 33%',v:'× 1.03',ic:'g_despair'},{s:'閃電 / 冰冷：50%',v:'× 0.50'},{s:'物理：24% 減傷',v:'× 0.76'}]}
+]},
+def:{formula:'擋下 96% → 沒擋下的變成保留生命 → 2 秒沒受傷就一次解除保留',steps:[
+{n:'D1',ic:'rathpith',t:'格擋',sub:'80% → 96%',items:['w2'],title:'幸運格擋',chain:'堅定的倖存者：盾牌格擋 → 50%\n+ 天賦 / 昇華 = 83%（上限 80%）\n技能不止：格擋幸運 → 1 − 0.2² = 96%',
+desc:'格擋同時是防禦和傷害的開關：擋下才能放神聖制裁。技能不止的「近期有格擋時格擋變幸運」，在被連續攻擊時幾乎一直開著。PoB 的 EHP 開著它是 103 萬、關掉只剩 19 萬，可以看出整套防禦有多依賴這一條。如果要打不能回血回魔的地圖，可以把格擋專精的「最大格擋 +2%」，改成「格擋時回血回魔」。',
+rows:[{s:'堅定的倖存者（衛士）：盾牌格擋改為 50%',v:'50%',ic:'rathpith'},{s:'宛如神山',v:'+12%'},{s:'格擋 ×2、庇護聖所',v:'+12%'},{s:'攻擊速度、格擋率（衛士）×3',v:'+9%'},{s:'數值合計 83%，上限 80%',v:'80%',total:1},{s:'幸運後攻擊格擋',v:'96%',total:1},{s:'法術格擋（暴風之盾 25、格擋專精 16、盾 13…）',v:'78% → 95%',ic:'g_tempest'}]},
+{n:'D2',ic:'kaom',t:'生命池',sub:'15,604',items:['bd','w2','r1','r2','bl','gl','bt'],title:'生命就是一切',chain:'岡姆的壯志 +1,000\n+ 增加 273% × 血肉溶解 24% 更多\n× 生命專精 10% 更多 = 15,604',
+desc:'沒有能量護盾，全部疊在生命上。每一點生命同時餵給獻祭之心、獻祭輔助、巫印符文之結，所以這裡的每一件生命裝，其實也都是傷害裝。',
+rows:[{s:"岡姆的壯志 (Kaom's Heart)",v:'+1,000',ic:'kaom'},{s:'天賦與裝備的增加生命',v:'+273%'},{s:'血肉溶解 (Dissolution of the Flesh)',v:'24% 更多',ic:'dissolution'},{s:'生命專精（6 個以上）',v:'10% 更多'},{s:'鋼筋鐵骨守護：吸收 70%，上限',v:'2,209',ic:'g_steelskin'},{s:'最大生命',v:'15,604',total:1}]},
+{n:'D3',ic:'twostone',t:'抗性',sub:'混沌最弱',items:['r1','r2','bl','bt','gl','w2','f4'],title:'三抗頂滿，混沌 49%',chain:'火 81 / 冰 78 / 電 78\n混沌 49% → 混沌最大擊中 34,927',
+desc:'元素抗性都頂到上限。混沌只有 49%，混沌擊中是比較痛的類型；混沌持續傷害則靠艾爾卡莉之魂補到 75%。',
+rows:[{s:'火焰（上限 81）',v:'81%',ic:'ruby'},{s:'冰冷（溢出 66%）',v:'78%'},{s:'閃電',v:'78%',ic:'twostone'},{s:'混沌',v:'49%',ic:'legion'},{s:'對持續傷害混沌（艾爾卡莉 +40%）',v:'75%',sim:1}]},
+{n:'D4',ic:'g_steelskin',t:'物理擊中',sub:'最弱的一層',items:['bd','bl','gl','hd','bt','f1'],title:'護甲不高，靠格擋撐',chain:'護甲 3,536 → 對 2,274 的擊中減 24%\n物理最大擊中 18,494（全部類型最低）',
+desc:'護甲不高，物理大招主要靠格擋和鋼筋鐵骨的守護。真正危險的是沒擋下的那 4%，加上 2 秒內連續被打中、保留來不及解除的時候。',
+rows:[{s:'岡姆的壯志',v:'958 → 1,571',ic:'kaom'},{s:'Plague Thread 繩帶',v:'483 → 792',ic:'cord'},{s:'Morbid Grasp 烈士手套',v:'363 → 595',ic:'martyr'},{s:'頭盔 + 靴子',v:'352 → 577',ic:'magistrate'},{s:'恐懼仕女的聖禮（藥劑中）',v:'20% 更多',ic:'dreadmaiden'},{s:'物理最大擊中',v:'18,494',total:1}]},
+{n:'D5',ic:'dissolution',t:'恢復',sub:'血肉溶解',items:['gl','bt','vb'],title:'2 秒無傷就回滿',chain:'受到傷害 → 損失的生命改為「保留」\n→ 2 秒內沒再受傷：保留一次解除，等同回滿\n→ 保留累積到 100% 生命才會死\n（獻祭、生命消耗不是傷害，靠青春永駐的充能補回）',
+desc:'血肉溶解讓受到的傷害不直接扣掉可用生命，而是改成「保留」；只要連續 2 秒沒再受傷，這些保留就一次解除，等同回滿。加上 24% 更多最大生命，單下重擊的容錯率很高。格擋 96% 讓「2 秒內再被打中」變得很少見，所以大多數時候每一下沒擋住的傷害，2 秒後就消失了。獻祭和生命消耗不算受到傷害，不會變成保留，這部分靠青春永駐的充能補回來。',
+rows:[{s:'血肉溶解：受傷損失的生命改為保留',v:'保留',ic:'dissolution',sim:1},{s:'血肉溶解：2 秒未受傷，保留一次解除',v:'回滿',ic:'dissolution',sim:1},{s:'血肉溶解：保留累積到 100% 生命',v:'死亡',ic:'dissolution',sim:1},{s:'青春永駐 (Eternal Youth)：充能套用在生命（補獻祭和消耗）',v:'9,154/秒'},{s:'Dread Trail、Morbid Grasp 充能速度',v:'各 38%',ic:'legion'},{s:'艾爾卡莉之魂：近期沒受持續傷害',v:'+20% 恢復率',sim:1},{s:'柳條人・貴族軀幹：每損失 5% 未保留生命',v:'+2% 回復率',ic:'v_body',sim:1}]},
+{n:'D6',ic:'paua',t:'異常狀態',sub:'幾乎全免疫',items:['r2','bt','f2','f4','vl'],title:'不用分心',chain:'暈 / 凍 / 電 / 毒 / 冰緩 免疫\n流血 100% 避免\n燃燒：自動藥劑',
+desc:'異常狀態幾乎全部免疫或有自動藥劑處理，打巔峰頭目時不太需要分心。便宜的解決方法就是使用元素淨化，貴的當然就是魔血（Mageblood）。',
+rows:[{s:'暈眩：堅定姿態',v:'免疫'},{s:'冰凍：極地裝甲',v:'免疫',ic:'g_arctic'},{s:'感電：暴風之盾',v:'免疫',ic:'g_tempest'},{s:'中毒：Vengeance Eye 戒指',v:'免疫',ic:'paua'},{s:'冰緩：Dread Trail 工藝',v:'免疫',ic:'legion'},{s:'流血：鋼筋鐵骨',v:'100% 避免',ic:'g_steelskin'},{s:'燃燒：紅玉藥劑、再生的罪惡',v:'自動移除',ic:'ruby'},{s:'燃燒地面：柳條人焦黑腿骨',v:'不受影響',ic:'v_leg',sim:1},{s:'詛咒：伊果之魂',v:'−30%',sim:1}]},
+{n:'D7',ic:'v_leg',t:'持續傷害',sub:'弱點',items:['vl','r2'],title:'弱點：保留一直疊',chain:'持續傷害 / 高頻率連續傷害 → 格擋擋不到\n→ 一直在受傷，達不到 2 秒無傷\n→ 保留不斷累積，到 100% 生命就死亡',
+desc:'這是整套流派最大的弱點。血肉溶解怕的就是高頻率連續傷害和持續傷害（點燃、中毒、持續光束、地面）：只要 2 秒內持續受傷，保留就會一直疊，直到滿 100% 死亡。燃燒地面用柳條人焦黑腿骨擋掉、中毒有戒指免疫；艾爾卡莉之魂讓持續傷害減少 10%、混沌持續傷害抗性補到 75%。但腐化地面目前沒有對策。可以考慮購買鞋子的瓦爾詞綴來免疫腐化地面。',
+rows:[{s:'艾爾卡莉之魂：持續傷害',v:'−10%',sim:1},{s:'艾爾卡莉之魂：對持續傷害混沌抗',v:'+40%',sim:1},{s:'柳條人焦黑腿骨：燃燒地面',v:'不受影響',ic:'v_leg',sim:1},{s:'物理持續傷害有效血池',v:'15,604'},{s:'腐化地面',v:'沒有對策',total:1}]},
+{n:'D8',ic:'dreadmaiden',t:'保命',sub:'河川符文之結',items:['f1'],title:'剛進貧血時的保險',chain:'血量剛跌進貧血（≤ 7,802）的那一刻\n→ 河川符文之結 20% 回滿血\n→ 已經在貧血裡就不會再觸發',
+desc:'河川符文之結只在「剛進入貧血」的那一刻判定一次。連發時血量一直壓在貧血以下、回不到貧血線之上，就不會再次觸發，所以實際發揮的時間不多，只能當成偶爾救一下的保險。恐懼仕女的聖禮是用來在復仇技能不能用時強制開啟的，低血時不要喝，會自殺。',
+rows:[{s:'河川符文之結：剛進入貧血時 20% 回滿',v:'20%',sim:1},{s:'連發中一直在貧血以下',v:'不再觸發',sim:1},{s:'恐懼仕女的聖禮：移除 15% 生命',v:'低血勿喝',ic:'dreadmaiden'}]}
+]}};
+
+
+/* equipment: slot key -> grid placement in an 8-col inventory */
+const ITEMS={
+w1:{ic:'vaalsceptre',pos:'1/3/1/5',pos2:'主手',nm:'Rune Blow',en:'Vaal Sceptre 瓦爾權杖',r:'rare',mods:['127% 增加法術傷害','32% 增加元素傷害','+36% 全域暴擊傷害','+143 最大魔力、57% 魔力回復','工藝：使用技能時觸發插槽中的法術（8 秒冷卻）'],why:'工藝觸發貝達特誓約，讓 35% 更多傷害維持 100% 覆蓋。'},
+hd:{ic:'magistrate',pos:'4/6/1/3',pos2:'頭',nm:'Hypnotic Halo',en:'Magistrate Crown 行政者戰冠 · 塑者 / 尊師',r:'rare',mods:['插槽寶石由 Lv20 集中效應、Lv20 持續時間縮短 輔助','插槽法術 +3% 暴擊率','23% 增加範圍傷害','工藝：+1 插槽範圍技能等級、8% 範圍'],why:'放神聖制裁的四連，等於六連。'},
+am:{ic:'marylene',pos:'6/7/2/3',pos2:'項鍊',nm:'瑪莉琳的護體之符',en:"Marylene's Fallacy",r:'unique',small:1,mods:['+283% 全域暴擊傷害','48% 更少暴擊率','暴擊擁有撲殺能力','塗油：殘忍準備'],why:'用暴擊率換超高暴擊傷害，靠盾的暴擊率補回來。'},
+w2:{ic:'rathpith',pos:'7/9/1/5',pos2:'副手',nm:'獻祭之心',en:'Rathpith Globe',r:'unique',mods:['+14% 全部元素抗性、13% 法術格擋','10% 增加最大生命','每 100 最大生命 3% 法術傷害、3% 法術暴擊率','每次施放法術獻祭 10% 生命','已污染'],why:'萬血的核心：給了 468% 法傷和 468% 暴擊率。獻祭 10% 生命 PoB 沒算，會先於獻祭輔助扣血。'},
+r1:{ic:'twostone',pos:'3/4/4/5',pos2:'戒指',nm:'Corruption Finger',en:'Two-Stone Ring 雙玉戒指',r:'rare',small:1,mods:['+102 最大生命','+48% 電抗、+14% 冰電抗','+44 敏捷、+53 智慧'],why:'生命 + 補抗性。'},
+bd:{ic:'kaom',pos:'4/6/3/6',pos2:'身',nm:'岡姆的壯志',en:"Kaom's Heart",r:'unique',mods:['+1000 最大生命','沒有插槽','殘存：+50% 物品稀有度'],why:'最直接的萬血來源，也間接加傷害。'},
+r2:{ic:'paua',pos:'6/7/4/5',pos2:'戒指',nm:'Vengeance Eye',en:'Paua Ring 海靈戒指 · 已污染',r:'rare',small:1,mods:['不能被中毒','+111 最大生命','+16% 全部元素抗性、+34% 冰抗'],why:'中毒免疫，補上持續傷害的一個缺口。'},
+gl:{ic:'martyr',pos:'2/4/5/7',pos2:'手',nm:'Morbid Grasp',en:'Martyr Gloves 烈士手套 · 灼烙 / 吞噬',r:'rare',mods:['10% 物理轉冰冷','38% 增加能量護盾充能速度','+108 最大生命','+48% 冰抗、+37% 電抗','工藝：11% 範圍、15% 範圍傷害'],why:'充能速度直接加快青春永駐的回血。'},
+bl:{ic:'cord',pos:'4/6/6/7',pos2:'腰帶',nm:'Plague Thread',en:'Cord Belt 繩帶',r:'rare',mods:['+483 護甲','+118 最大生命、+68 力量','+47% 火抗、工藝 +15% 火 / 混沌抗','塗油：絕不饒恕'],why:'絕不饒恕：20% 機率維持可用、可以連發，跟精準復仇相加到 70%。'},
+bt:{ic:'legion',pos:'6/8/5/7',pos2:'腳',nm:'Dread Trail',en:'Legion Boots 軍團長靴 · 灼烙 / 吞噬',r:'rare',mods:['+1% 最大火焰抗性','38% 增加能量護盾充能速度','+126 最大生命、+30% 混沌抗性','工藝：20% 移動速度、100% 避免冰緩'],why:'充能速度 + 混沌抗 + 免疫冰緩。'}
+};
+const FLASKS={
+f1:{ic:'dreadmaiden',nm:'恐懼仕女的聖禮',en:"Dreadmaidens' Sacrament",r:'unique',mods:['使用時移除 15% 生命','每移除 100 生命，6% 機率讓復仇技能可用','被擊中時 +5 充能、嘲諷 3 公尺','20% 更多護甲'],why:'復仇技能不能用時喝，高血必定讓它可用。低血喝會自殺。'},
+f2:{ic:'sinsrebirth',nm:'再生的罪惡',en:"Sin's Rebirth",r:'unique',mods:['滿充能自動使用','移除燃燒、點燃時使用給 4 秒免疫','邪惡之力'],why:'自動處理燃燒。'},
+f3:{ic:'diamond',nm:'外科醫生的 寶鑽藥劑 刺穿之',en:"Surgeon's Diamond Flask of Piercing",r:'magic',mods:['滿充能自動使用','暴擊時 34% 機率獲得充能','效果中 35% 增加暴擊率'],why:'補暴擊率。'},
+f4:{ic:'ruby',nm:'化學家的 紅玉藥劑 海星之',en:"Chemist's Ruby Flask of the Starfish",r:'magic',mods:['被點燃時自動使用','+40% 火抗、+5% 火抗上限','效果中點燃免疫'],why:'燃燒保險。'},
+f5:{ic:'rotgut',nm:'傷胃酒',en:'Rotgut',r:'unique',mods:['滿充能自動使用','40% 移動速度','消耗狂怒球，每顆換 3 秒猛攻'],why:'跑圖移速。'}
+};
+const WICK={
+vh:{ic:'v_head',pos:'3/5/1/3',nm:'高階 羊人之角',en:'臟器 · 頭',r:'unique',mods:['範圍效果有 8% 機率造成兩倍傷害'],why:'神聖制裁是範圍技能 → 傷害約 × 1.08。'},
+va:{ic:'v_arm',pos:'1/3/3/5',nm:'高階 漠視化身・方塊',en:'臟器 · 上肢',r:'unique',mods:['造成傷害的復仇技能每 4 秒可使用一次'],why:'沒格擋時的備案；不會加快冷卻，只讓技能可用。'},
+vb:{ic:'v_body',pos:'3/5/3/5',nm:'高階 貴族軀幹',en:'臟器 · 軀幹',r:'unique',mods:['每損失 5% 未保留生命，增加 2% 生命回復率'],why:'會套用到青春永駐的充能，血越低回越快。'},
+vl:{ic:'v_leg',pos:'5/7/3/5',nm:'高階 焦黑腿骨',en:'臟器 · 下肢',r:'unique',mods:['不被燃燒地面影響'],why:'擋掉一種持續傷害地面。'}
+};
+const ALL={...ITEMS,...FLASKS,...WICK};
+function gearBtn(k,it,actor){
+  const [c1,c2,r1,r2]=(it.pos||'').split('/');
+  const st=it.pos?`grid-column:${c1}/${c2};grid-row:${r1}/${r2}`:'';
+  return `<button class="gear ${it.r} ${it.small?'small':''}" style="${st}" data-k="${k}" data-tip="${it.ic}" aria-label="${esc(it.nm)}"><span class="art">${icon(it.ic)}</span><span class="nm">${esc(it.nm)}</span></button>`;
+}
+$('#doll').innerHTML=Object.entries(ITEMS).map(([k,it])=>gearBtn(k,it,'p')).join('')+
+  `<div class="flask-row" style="grid-column:2/8;grid-row:7/9">${Object.entries(FLASKS).map(([k,it])=>gearBtn(k,it,'p')).join('')}</div>`;
+$('#wick').innerHTML=Object.entries(WICK).map(([k,it])=>gearBtn(k,it,'w')).join('');
+
+/* mechanics */
+let tab='dmg', cur={dmg:0,def:0};
+function renderSteps(){
+  const m=MECH[tab];
+  $('#formula').textContent=m.formula;
+  $('#steps').innerHTML=m.steps.map((s,i)=>`<button class="step" data-i="${i}" aria-current="${i===cur[tab]}"><span class="node">${icon(s.ic)}<span class="badge-n">${s.n}</span></span><span class="lbl">${esc(s.t)}</span><span class="sub">${esc(s.sub)}</span></button>`).join('');
+  $('#mini-tab').textContent=tab==='dmg'?'防禦':'傷害';
+  $('#stepper').scrollLeft=0; updateFade();
+  renderSheet();
+}
+/* pick an icon for rows that have no item art */
+function autoIc(r){
+  if(r.ic) return r.ic;
+  const s=r.s;
+  if(/巫印/.test(s)) return 'rg_witchmark';
+  if(/時間符文/.test(s)) return 'rg_time';
+  if(/河川/.test(s)) return 'rg_river';
+  if(/艾爾卡莉/.test(s)) return 'god_arakaali';
+  if(/伊果/.test(s)) return 'god_yugul';
+  if(/衛士|昇華|迷霧之王|無光輪廓|精準復仇|堅定的倖存者|技能不止|殘酷反駁/.test(s)) return 'ln_asc';
+  if(/抗/.test(s)) return 'ln_res';
+  if(/生命|消耗|血/.test(s)) return 'ln_life';
+  return 'ln_passive';
+}
+function rowHtml(r){return `<tr class="${r.total?'total':''}"><td class="src">${r.total?'':icon(autoIc(r))}<span>${esc(r.s)}</span></td><td class="v">${r.sim?'<i class="simdot" title="PoB 未模擬"></i>':''}${esc(r.v)}</td></tr>`}
+function renderSheet(){
+  const s=MECH[tab].steps[cur[tab]];
+  $('#s-eyebrow').textContent=`${tab==='dmg'?'傷害引擎':'玩家防禦'} · ${s.n} · ${s.t}`;
+  $('#s-title').textContent=s.title;
+  $('#s-chain').textContent=s.chain;
+  $('#s-desc').textContent=s.desc;
+  $('#s-notes').innerHTML=(s.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('');
+  $('#s-notes').hidden=!(s.notes&&s.notes.length);
+  $('#s-rows').innerHTML=s.rows.map(rowHtml).join('');
+  const set=new Set(s.items||[]);
+  document.querySelectorAll('.gear').forEach(g=>{const on=set.has(g.dataset.k); g.classList.toggle('target',on); g.classList.toggle('dim',set.size>0&&!on)});
+  $('#legend-step').textContent=`目前：${tab==='dmg'?'傷害引擎':'玩家防禦'} ${s.n} ${s.t}`;
+  $('#mini-label').innerHTML=`<b>${s.n}</b>${esc(s.t)}`;
+}
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));
+  renderSteps();
+}
+function goStep(i){
+  const n=MECH[tab].steps.length; cur[tab]=(i+n)%n;
+  document.querySelectorAll('.step').forEach((x,j)=>x.setAttribute('aria-current',j===cur[tab]));
+  renderSheet();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab'); if(b) setTab(b.dataset.tab)});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('.step'); if(b) goStep(+b.dataset.i)});
+$('#mini-prev').addEventListener('click',()=>goStep(cur[tab]-1));
+$('#mini-next').addEventListener('click',()=>goStep(cur[tab]+1));
+$('#mini-tab').addEventListener('click',()=>setTab(tab==='dmg'?'def':'dmg'));
+/* right-edge fade on the step row, hidden once scrolled to the end */
+function updateFade(){const s=$('#stepper'); $('#stepper-wrap').classList.toggle('at-end',s.scrollLeft+s.clientWidth>=s.scrollWidth-4)}
+$('#stepper').addEventListener('scroll',updateFade,{passive:true});
+addEventListener('resize',updateFade);
+/* compact one-line bar once the step bar is stuck (phones only, via CSS) */
+new IntersectionObserver(([en])=>$('#mech-bar').classList.toggle('stuck',!en.isIntersecting&&en.boundingClientRect.top<0)).observe($('#mech-sentinel'));
+/* folds: open on desktop, closed on phones */
+const wide=matchMedia('(min-width:761px)');
+const setFolds=()=>['#fold-chain','#fold-src'].forEach(s=>$(s).open=wide.matches);
+setFolds(); wide.addEventListener('change',setFolds);
+
+/* jewels */
+const TRAY={
+jewel:[
+{ic:'dissolution',nm:'血肉溶解',kind:'Dissolution of the Flesh · 赤紅珠寶',r:'unique',m:['移除所有能量護盾','承受傷害損失的生命改為保留，直到 2 秒內沒受到傷害','24% 更多最大生命'],w:'2 秒無傷就一次解除保留、等同回滿；保留累積到 100% 才會死。怕高頻率連續傷害和持續傷害。保留機制 PoB 未模擬。',sim:1},
+{ic:'reddream',nm:'穢生 赤影夢境',kind:'Foulborn The Red Dream · 赤紅 · 大範圍',r:'unique',m:['9% 火焰傷害額外轉為混沌傷害','範圍內給火焰抗性或全部元素抗性的天賦，同時給一半數值的增加最大生命'],w:'把抗性天賦變成生命天賦。'},
+{ic:'lightofmeaning',nm:'意涵之光',kind:'The Light of Meaning · 三相 · 大範圍',r:'unique',m:['範圍內天賦額外 +4% 混沌抗性','已污染'],w:'補混沌抗性。'}],
+rune:[
+{ic:'rg_witchmark',nm:'巫印符文之結',kind:'Runegraft of the Witchmark',r:'magic',m:['法術附加等同生命 2% 的混沌傷害'],w:'附加混沌 313，萬血的第三個來源。'},
+{ic:'rg_time',nm:'時間符文之結',kind:'Runegraft of Time',r:'magic',m:['使用技能時有 20% 機率不會消耗冷卻','限制 1 個時間符文之結'],w:'沒連發時才判定：20% 不進冷卻，技能要等下次格擋才能再用，但不必等冷卻。跟 70% 的連發分開計算。PoB 未模擬。',sim:1},
+{ic:'rg_river',nm:'河川符文之結',kind:'Runegraft of the River',r:'magic',m:['有 20% 機率在達到貧血狀態時恢復到滿血','限制 1 個河川符文之結'],w:'只在剛進入貧血時判定；連發時血量一直在貧血以下就不會再觸發，發揮的時間不多。PoB 未模擬。',sim:1}],
+god:[
+{ic:'god_arakaali',nm:'艾爾卡莉之魂',kind:'主神 · Soul of Arakaali',r:'unique',m:['承受的持續傷害減少 10%','奪取瑟拉西亞：近期沒受到持續傷害時，生命和能量護盾恢復率 +20%','奪取腐化魅惑者：減益效果加速失效 20%','奪取寡婦阿摩拉：對持續傷害 +40% 混沌抗性'],w:'持續傷害是流派弱點，主神全部拿來補這一塊；恢復率也會套用到充能。',sim:1},
+{ic:'god_yugul',nm:'伊果之魂',kind:'次神 · Soul of Yugul',r:'unique',m:['你和召喚物避免 +50% 反射傷害','50% 機率反射詛咒','奪取微光之屍弗賽斯：身上的詛咒效果 −30%'],w:'防反射和詛咒。',sim:1}],
+tattoo:[
+{ic:'tattoo_ngamahu',nm:'拿瑪乎火行者的紋身',kind:'Tattoo of the Ngamahu Firewalker × 6',r:'magic',cnt:'×6',m:['每個 +6% 火焰抗性','每個 +3% 增加最大生命'],w:'六個合計 +36% 火抗、+18% 生命。'}]
+};
+Object.entries(TRAY).forEach(([k,list])=>{$('#tray-'+k).innerHTML=list.map(j=>`<button class="tile ${j.r}" data-tip="${j.ic}" aria-label="${esc(j.nm)}">${icon(j.ic)}${j.cnt?`<span class="cnt">${j.cnt}</span>`:''}</button>`).join('')});
+
+/* gems: [zh, en, icon, level, active] */
+const REQ=[
+['神聖制裁','頭 · 4 連',[['神聖制裁','g_divret','Lv20 · 20%',1],['殘酷輔助','g_cruelty','Lv20 · 20%'],['增加暴擊傷害輔助','g_icd','Lv20 · 20%'],['獻祭輔助','g_sacrifice','Lv20 · 23%']],'頭盔內建 Lv20 集中效應、持續時間縮短'],
+['貝達特誓約','主手 · 觸發',[['貝達特誓約','g_beidat','Lv20 · 20%',1],['持續時間延長輔助','g_moredur','Lv20 · 23%'],['秘能波動輔助','g_arcane','Lv11']],'Rune Blow 工藝：使用技能時觸發'],
+['光環 / 增益','手套',[['狂熱','g_zealotry','Lv20 · 14%',1],['極地裝甲','g_arctic','Lv20',1],['暴風之盾','g_tempest','Lv20 · 20%',1],['啟蒙輔助','g_enlighten','Lv2 · 20%']],''],
+['防禦 / 詛咒','副手',[['鋼筋鐵骨','g_steelskin','Lv20 · 20%',1],['自動化','g_automation','Lv20 · 20%'],['絕望','g_despair','Lv21 · 20%',1]],'']
+];
+const OTHER=[['移動 / 魔力','腳',[['躍擊','g_leap','Lv20',1],['快速攻擊輔助','g_faster','Lv20 · 23%'],['清晰','g_clarity','Lv19 · 20%',1],['傲慢輔助','g_arrogance','Lv19 · 23%']],'可自由調整']];
+const GEMLV={};
+const groupHtml=g=>{g[2].forEach(x=>GEMLV[x[1]]=x[2]); return `<div class="group"><h4>${esc(g[0])}<span>${esc(g[1])}</span></h4><div class="icon-grid">${g[2].map(x=>`<button class="tile ${x[3]?'active':'support'}" data-tip="${x[1]}" aria-label="${esc(x[0])}">${icon(x[1])}</button>`).join('')}</div>${g[3]?`<p class="note">${esc(g[3])}</p>`:''}</div>`};
+$('#gems-req').innerHTML=REQ.map(groupHtml).join('');
+$('#gems-other').innerHTML=OTHER.map(groupHtml).join('');
+
+/* tooltip registry: icon key -> tooltip content */
+const GEMDESC={
+g_divret:['神聖制裁','Divine Retribution · 復仇法術',['格擋擊中後可以使用一次','在範圍內造成物理傷害，一半轉成閃電','4 秒冷卻'],'本流派唯一的傷害來源。'],
+g_cruelty:['殘酷輔助','Cruelty Support',['被輔助的技能擊中傷害更多（PoB 算 24%）'],'主技能的更多傷害之一。'],
+g_icd:['增加暴擊傷害輔助','Increased Critical Damage Support',['+153% 暴擊傷害'],'配合瑪莉琳把暴擊傷害推到 × 6.22。'],
+g_sacrifice:['獻祭輔助','Sacrifice Support',['施放時獻祭 20% 當前生命','依獻祭的生命獲得附加混沌傷害（1,627）'],'萬血的核心之一，生命越多越痛。'],
+g_beidat:['貝達特誓約','Pact of Beidat · 誓約',['增幅接下來 6 發法術','被增幅的技能 35% 更多傷害','範圍法術額外在螺旋範圍內多打 8 個區域'],'由 Rune Blow 工藝自動觸發'],
+g_moredur:['持續時間延長輔助','More Duration Support',['延長被輔助技能的持續時間'],'拉長秘能波動時效。'],
+g_arcane:['秘能波動輔助','Arcane Surge Support',['施放後獲得秘能湧動','增加施放速度與魔力回復'],'跟誓約一起觸發，之前是為了回魔的問題，後來清晰用血量保留後，這個就沒有必要。'],
+g_zealotry:['狂熱','Zealotry · 光環',['15% 更多法術傷害','+39% 法術暴擊率'],'傷害光環。'],
+g_arctic:['極地裝甲','Arctic Armour · 增益',['冰凍免疫'],'異常狀態防護。'],
+g_tempest:['暴風之盾','Tempest Shield · 增益',['+25% 法術格擋','感電免疫'],'法術格擋的主要來源。'],
+g_enlighten:['啟蒙輔助','Enlighten Support',['降低被輔助技能的保留'],'讓光環和增益放得下。'],
+g_steelskin:['鋼筋鐵骨','Steelskin · 守護',['吸收 70% 擊中傷害，上限 2,209','100% 避免流血'],'便宜的避免流血的機制。'],
+g_automation:['自動化','Automation',['自動施放被輔助的技能'],'自動放鋼筋鐵骨。'],
+g_despair:['絕望','Despair · 詛咒',['敵人混沌抗性 −33%'],'把頭目的混沌抗壓到 −3%。'],
+g_leap:['躍擊','Leap Slam · 移動',['跳躍到目標位置'],'移動技能。'],
+g_faster:['快速攻擊輔助','Faster Attacks Support',['增加攻擊速度'],'讓躍擊更快。'],
+g_clarity:['清晰','Clarity · 光環',['魔力回復 +39.7/秒'],'魔力續航。'],
+g_arrogance:['傲慢輔助','Arrogance Support',['被輔助的技能改用生命保留'],'清晰改用生命保留（約 3% 生命）。']
+};
+const TIPS={};
+Object.values(ALL).forEach(it=>{TIPS[it.ic]={n:it.nm,b:it.en,r:it.r,m:it.mods,w:it.why,sim:WICK[Object.keys(WICK).find(k=>WICK[k]===it)]?1:0}});
+Object.entries(GEMDESC).forEach(([k,g])=>{TIPS[k]={n:g[0],b:g[1]+(GEMLV[k]?' · '+GEMLV[k]:''),r:'gem',m:g[2],w:g[3]}});
+Object.values(TRAY).flat().forEach(j=>{TIPS[j.ic]={n:j.nm,b:j.kind,r:j.r,m:j.m,w:j.w,sim:j.sim}});
+const COL={unique:'var(--unique)',rare:'var(--rare)',magic:'var(--magic)',gem:'var(--gem)',plain:'var(--fg)'};
+const tip=document.createElement('div'); tip.id='tip'; tip.setAttribute('role','tooltip'); tip.hidden=true; document.body.appendChild(tip);
+let tipFor=null;
+function showTip(el){
+  const t=TIPS[el.dataset.tip]; if(!t) return;
+  tipFor=el;
+  tip.style.setProperty('--tip-c',COL[t.r]||'var(--line)');
+  const sheet=innerWidth<=760;
+  tip.classList.toggle('sheet-mode',sheet);
+  tip.innerHTML=`<div class="grip">點空白處關閉</div><div class="th"><div class="tn">${esc(t.n)}</div><div class="tb">${esc(t.b)}</div></div><div class="tm">${t.m.map(m=>`<div>${esc(m)}</div>`).join('')}</div>${t.w?`<div class="tw">${esc(t.w)}</div>`:''}${t.sim?'<div class="ts"><span class="tag sim">PoB 未模擬</span></div>':''}`;
+  tip.hidden=false;
+  if(sheet){tip.scrollTop=0; return;}
+  const r=el.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight, vw=innerWidth, vh=innerHeight;
+  let x=r.right+10, y=r.top;
+  if(x+tw>vw-12) x=r.left-tw-10;
+  if(x<12){x=Math.min(Math.max(12,r.left+r.width/2-tw/2),vw-tw-12); y=r.bottom+8; if(y+th>vh-12) y=r.top-th-8;}
+  y=Math.min(Math.max(12,y),vh-th-12);
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+function hideTip(){tip.hidden=true; tipFor=null}
+/* touch taps also fire a synthetic mouseover; track the real pointer so a tap opens the tip instead of toggling it shut */
+let lastPointer='mouse';
+document.addEventListener('pointerdown',e=>{lastPointer=e.pointerType||'mouse'},true);
+document.addEventListener('mouseover',e=>{
+  if(lastPointer!=='mouse') return;
+  const el=e.target.closest('[data-tip]');
+  if(el&&el!==tipFor) showTip(el); else if(!el&&tipFor&&!e.target.closest('#tip')) hideTip();
+});
+document.addEventListener('focusin',e=>{if(lastPointer!=='mouse') return; const el=e.target.closest('[data-tip]'); if(el) showTip(el);});
+document.addEventListener('focusout',e=>{if(lastPointer==='mouse') hideTip()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#tip')) return;
+  const el=e.target.closest('[data-tip]');
+  if(!el||el.closest('.step')){hideTip();return}
+  if(lastPointer!=='mouse'&&tipFor===el) hideTip(); else showTip(el);
+});
+addEventListener('scroll',()=>{if(!tip.classList.contains('sheet-mode')) hideTip()},{passive:true});
+
+renderSteps();
+</script>
+
+</html>
